@@ -4,6 +4,7 @@ import { DEFAULT_LANG, LANGS, type Lang } from '~/i18n/config';
 import { localePath } from '~/i18n/routes';
 import { STAGES, SUBJECTS } from '~/data/taxonomy';
 import { programPath } from '~/lib/content';
+import { FOCUS_GAMES } from '~/data/focus-games';
 
 type Entry = { path: string; langs: Lang[] };
 
@@ -12,7 +13,14 @@ async function collectEntries(): Promise<Entry[]> {
   const all: Entry[] = [];
   const everywhere = [...LANGS];
 
-  const staticPaths = ['', 'teachers', 'diagnostic', 'shop'];
+  const staticPaths = [
+    '',
+    'teachers',
+    'diagnostic',
+    'shop',
+    'focus',
+    ...FOCUS_GAMES.map((game) => `focus/${game}`),
+  ];
   staticPaths.forEach((path) => all.push({ path, langs: everywhere }));
 
   SUBJECTS.forEach((subject) => all.push({ path: `subjects/${subject}`, langs: everywhere }));

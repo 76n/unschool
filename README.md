@@ -76,6 +76,23 @@ Notes for editors:
   link a free sample and its full product to each other.
 - `priceFrom: null` renders "price confirmed after the assessment" instead of a number.
 
+## Focus games
+
+Three free focus-timer games live at `/{lang}/focus/`: a puzzle, a garden and a claw machine.
+Each game is one self-contained HTML file in `site/public/games/{puzzle,garden,claw}/index.html`
+(drawing, sound and all three languages are inside the file). The pages in
+`site/src/pages/[lang]/focus/` frame them with `?lang={lang}&embed=1`:
+
+- `embed=1` hides the game's own wordmark, language switch and footer, since the page has them.
+- The game posts its height (`unschool-focus-height`) and the page resizes the frame, so it never
+  scrolls inside.
+- The raw files are `noindex` and skipped by both audits; the framing pages carry the SEO.
+- They are vendored as delivered and excluded from Prettier. To update one, replace the file and
+  keep the `embed` lines near the top of `<head>` and at the end of `<style>`.
+
+Round lengths, colours and texts for the cards are in `site/src/data/focus-games.ts` and the
+`focus.*` keys of the locale files.
+
 ## Configuration
 
 Copy the example files and fill them in:

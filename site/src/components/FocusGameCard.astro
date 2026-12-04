@@ -1,0 +1,137 @@
+---
+import type { Lang } from '~/i18n/config';
+import { localePath } from '~/i18n/routes';
+import { useTranslations } from '~/i18n/ui';
+import {
+  FOCUS_ACCENT,
+  FOCUS_ROUND_MINUTES,
+  focusNameKey,
+  focusSummaryKey,
+  type FocusGame,
+} from '~/data/focus-games';
+import Icon from './Icon.astro';
+
+interface Props {
+  lang: Lang;
+  game: FocusGame;
+}
+
+const { lang, game } = Astro.props;
+const t = useTranslations(lang);
+const minutes = FOCUS_ROUND_MINUTES[game];
+---
+
+<a
+  class="focus-card"
+  href={localePath(lang, `focus/${game}`)}
+  style={`--game:${FOCUS_ACCENT[game]}`}
+  data-track="focus_open"
+  data-track-value={game}
+>
+  <span class="focus-mark" aria-hidden="true">
+    <span class="focus-minutes">{minutes}</span>
+    <span class="focus-unit">{t('focus.minutesShort')}</span>
+  </span>
+  <span class="focus-body">
+    <span class="focus-round">{t('focus.round', { minutes })}</span>
+    <span class="focus-title">{t(focusNameKey(game))}</span>
+    <span class="focus-summary">{t(focusSummaryKey(game))}</span>
+    <span class="arrow-link focus-play">
+      {t('focus.play')}
+      <Icon name="arrow" size={16} class="flip-rtl" />
+    </span>
+  </span>
+</a>
+
+<style>
+  .focus-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+    overflow: hidden;
+    color: var(--ink);
+    text-decoration: none;
+    transition:
+      box-shadow 0.2s var(--ease),
+      transform 0.2s var(--ease);
+  }
+
+  .focus-card:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+  }
+
+  .focus-mark {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: var(--s2);
+    padding: var(--s6) var(--s4);
+    background:
+      radial-gradient(
+        120% 90% at 20% 0%,
+        color-mix(in srgb, var(--game) 26%, transparent),
+        transparent 70%
+      ),
+      #1c1929;
+    color: var(--game);
+  }
+
+  .focus-minutes {
+    font-family: var(--font-display);
+    font-size: 3.5rem;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .focus-unit {
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .focus-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--s2);
+    padding: var(--s5);
+  }
+
+  .focus-round {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+
+  .focus-title {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--grape);
+  }
+
+  .focus-summary {
+    flex: 1;
+    color: var(--ink-soft);
+    font-size: 0.9375rem;
+  }
+
+  .focus-play {
+    margin-top: var(--s2);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .focus-card,
+    .focus-card:hover {
+      transition: none;
+      transform: none;
+    }
+  }
+</style>

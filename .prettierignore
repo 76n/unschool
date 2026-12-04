@@ -5,3 +5,4 @@ lib
 .firebase
 package-lock.json
 emulator-data
+site/public/games

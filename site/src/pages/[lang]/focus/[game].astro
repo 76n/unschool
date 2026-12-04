@@ -1,0 +1,125 @@
+---
+import { LANGS, type Lang } from '~/i18n/config';
+import { localePath } from '~/i18n/routes';
+import { useTranslations } from '~/i18n/ui';
+import {
+  FOCUS_GAMES,
+  FOCUS_ROUND_MINUTES,
+  FOCUS_START_HEIGHT,
+  focusGameSrc,
+  focusNameKey,
+  focusSeoDescriptionKey,
+  focusSeoTitleKey,
+  focusSummaryKey,
+  type FocusGame,
+} from '~/data/focus-games';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import PageHeader from '~/components/PageHeader.astro';
+import SectionHead from '~/components/SectionHead.astro';
+import FocusGameCard from '~/components/FocusGameCard.astro';
+
+export function getStaticPaths() {
+  return LANGS.flatMap((lang) => FOCUS_GAMES.map((game) => ({ params: { lang, game } })));
+}
+
+const lang = Astro.params.lang as Lang;
+const game = Astro.params.game as FocusGame;
+const t = useTranslations(lang);
+const name = t(focusNameKey(game));
+const others = FOCUS_GAMES.filter((other) => other !== game);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name,
+  description: t(focusSeoDescriptionKey(game)),
+  applicationCategory: 'EducationalApplication',
+  operatingSystem: 'Any',
+  inLanguage: lang,
+  isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: 0, priceCurrency: 'ILS' },
+};
+---
+
+<BaseLayout
+  lang={lang}
+  title={t(focusSeoTitleKey(game))}
+  description={t(focusSeoDescriptionKey(game))}
+  jsonLd={jsonLd}
+  stickyCta={false}
+  viewEvent="view_focus_game"
+  viewId={game}
+  bleed
+>
+  <PageHeader
+    lang={lang}
+    title={name}
+    subtitle={t(focusSummaryKey(game))}
+    eyebrow={t('focus.round', { minutes: FOCUS_ROUND_MINUTES[game] })}
+    crumbs={[
+      { href: localePath(lang), label: t('nav.home') },
+      { href: localePath(lang, 'focus'), label: t('focus.title') },
+      { label: name },
+    ]}
+    accent="var(--brand)"
+    soft="var(--paper-2)"
+  />
+
+  <div class="wrap page">
+    <div class="game-frame">
+      <iframe
+        src={focusGameSrc(game, lang)}
+        title={name}
+        style={`height:${FOCUS_START_HEIGHT[game]}px`}
+        data-focus-game></iframe>
+    </div>
+    <p class="muted small note">{t('focus.privacy')}</p>
+
+    <section class="section" aria-labelledby="focus-more">
+      <SectionHead title={t('focus.more')} id="focus-more" />
+      <div class="grid grid--2">
+        {
+          others.map((other) => (
+            <div data-reveal>
+              <FocusGameCard lang={lang} game={other} />
+            </div>
+          ))
+        }
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  // The game reports its content height, so the frame never shows its own scrollbar.
+  window.addEventListener('message', (event) => {
+    if (event.origin !== window.location.origin) return;
+    const data = event.data as { type?: unknown; h?: unknown } | null;
+    if (!data || data.type !== 'unschool-focus-height' || typeof data.h !== 'number') return;
+    document.querySelectorAll<HTMLIFrameElement>('iframe[data-focus-game]').forEach((frame) => {
+      if (frame.contentWindow === event.source) {
+        frame.style.height = `${Math.max(400, Math.ceil(data.h as number))}px`;
+      }
+    });
+  });
+</script>
+
+<style>
+  .game-frame {
+    overflow: hidden;
+    border-radius: var(--r-lg);
+    background: #13111c;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .game-frame iframe {
+    display: block;
+    width: 100%;
+    border: 0;
+  }
+
+  .note {
+    margin: var(--s4) 0 0;
+    max-width: var(--measure);
+  }
+</style>

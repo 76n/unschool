@@ -167,7 +167,11 @@ const mainLinks = [
 
       <ul class="menu-list">
         {
-          [...mainLinks, { href: localePath(lang, 'about'), label: t('nav.about') }].map((link) => (
+          [
+            ...mainLinks,
+            { href: localePath(lang, 'focus'), label: t('nav.focus') },
+            { href: localePath(lang, 'about'), label: t('nav.about') },
+          ].map((link) => (
             <li>
               <a href={link.href}>{link.label}</a>
             </li>
