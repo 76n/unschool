@@ -1,0 +1,148 @@
+---
+import { langParams, type Lang } from '~/i18n/config';
+import { localePath } from '~/i18n/routes';
+import { useTranslations } from '~/i18n/ui';
+import { FOCUS_GAMES, focusNameKey } from '~/data/focus-games';
+import { absolute } from '~/lib/schema';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import PageHeader from '~/components/PageHeader.astro';
+import SectionHead from '~/components/SectionHead.astro';
+import FocusGameCard from '~/components/FocusGameCard.astro';
+import Callout from '~/components/Callout.astro';
+
+export function getStaticPaths() {
+  return langParams();
+}
+
+const lang = Astro.params.lang as Lang;
+const t = useTranslations(lang);
+const steps = [1, 2, 3].map((step) => ({
+  title: t(`focus.how.${step}.title` as Parameters<typeof t>[0]),
+  text: t(`focus.how.${step}.text` as Parameters<typeof t>[0]),
+}));
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: t('focus.title'),
+  numberOfItems: FOCUS_GAMES.length,
+  itemListElement: FOCUS_GAMES.map((game, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: t(focusNameKey(game)),
+    url: absolute(localePath(lang, `focus/${game}`), Astro.site),
+  })),
+};
+---
+
+<BaseLayout
+  lang={lang}
+  title={t('focus.seoTitle')}
+  description={t('focus.seoDescription')}
+  pageType="CollectionPage"
+  jsonLd={jsonLd}
+  bleed
+>
+  <PageHeader
+    lang={lang}
+    title={t('focus.title')}
+    subtitle={t('focus.intro')}
+    eyebrow={t('focus.eyebrow')}
+    crumbs={[{ href: localePath(lang), label: t('nav.home') }, { label: t('focus.title') }]}
+    accent="var(--brand)"
+    soft="var(--paper-2)"
+  />
+
+  <div data-cta-sentinel></div>
+
+  <div class="wrap page">
+    <div class="grid grid--3">
+      {
+        FOCUS_GAMES.map((game) => (
+          <div data-reveal>
+            <FocusGameCard lang={lang} game={game} />
+          </div>
+        ))
+      }
+    </div>
+
+    <section class="section" aria-labelledby="focus-how">
+      <SectionHead title={t('focus.how.title')} id="focus-how" />
+      <ol class="steps">
+        {
+          steps.map((step, index) => (
+            <li data-reveal>
+              <span class="step-index">{String(index + 1).padStart(2, '0')}</span>
+              <div>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="muted small note">{t('focus.privacy')}</p>
+    </section>
+
+    <div class="section">
+      <Callout
+        title={t('focus.callout.title')}
+        text={t('focus.callout.text')}
+        href={localePath(lang, 'diagnostic')}
+        linkLabel={t('cta.bookFree')}
+      />
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--s4);
+  }
+
+  .steps li {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    gap: var(--s3);
+    margin: 0;
+    padding: var(--s5);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--r-md);
+  }
+
+  .step-index {
+    font-family: var(--font-display);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    font-variant-numeric: tabular-nums;
+    color: var(--brand);
+    padding-top: 0.3rem;
+  }
+
+  .steps h3 {
+    margin-bottom: var(--s2);
+  }
+
+  .steps p {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 0.9375rem;
+  }
+
+  .note {
+    margin: var(--s5) 0 0;
+    max-width: var(--measure);
+  }
+
+  @media (min-width: 48rem) {
+    .steps {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

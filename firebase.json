@@ -255,6 +255,15 @@
         ]
       },
       {
+        "source": "/games/**",
+        "headers": [
+          {
+            "key": "X-Robots-Tag",
+            "value": "noindex"
+          }
+        ]
+      },
+      {
         "source": "/admin/**",
         "headers": [
           {

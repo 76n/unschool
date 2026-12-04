@@ -83,9 +83,16 @@ function resolveFile(url) {
   return isFile(index) ? index : null;
 }
 
+/**
+ * Standalone games with their own dark design and no `.wrap` column. They are
+ * checked through the /{lang}/focus/ pages that frame them.
+ */
+const EMBEDDED = join(DIST, 'games');
+
 function pageUrls(dir = DIST, urls = []) {
   for (const name of readdirSync(dir)) {
     const full = join(dir, name);
+    if (full === EMBEDDED) continue;
     if (statSync(full).isDirectory()) pageUrls(full, urls);
     else if (name === 'index.html') {
       const rel = relative(DIST, dir).split(sep).join('/');

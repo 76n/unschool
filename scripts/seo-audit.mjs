@@ -12,9 +12,13 @@ const TITLE_MAX = 62;
 const DESC_MIN = 70;
 const DESC_MAX = 158;
 
+/** Standalone games shown inside the /{lang}/focus/ pages, which carry their SEO. */
+const EMBEDDED = join(DIST, 'games');
+
 function walk(dir, files = []) {
   for (const name of readdirSync(dir)) {
     const full = join(dir, name);
+    if (full === EMBEDDED) continue;
     if (statSync(full).isDirectory()) walk(full, files);
     else if (name.endsWith('.html')) files.push(full);
   }
