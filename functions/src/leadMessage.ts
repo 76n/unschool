@@ -4,6 +4,8 @@ import { isEmail, type Lang } from './validation';
 
 export interface LeadDetails {
   lang: Lang;
+  club: string | null;
+  age: number | null;
   subjects: string[];
   childName: string;
   grade: string;
@@ -20,6 +22,7 @@ const SUBJECTS: Record<string, string> = {
   math: 'Математика',
   english: 'Английский',
   hebrew: 'Иврит',
+  chess: 'Кружок шахмат',
   undecided: 'Предмет пока не выбран',
 };
 
@@ -27,6 +30,12 @@ const SUBJECT_TAGS: Record<string, string> = {
   math: '#математика',
   english: '#английский',
   hebrew: '#иврит',
+  chess: '#шахматы',
+};
+
+/** How a club appears in the CRM lead (its subject and goal). */
+const CLUBS: Record<string, string> = {
+  chess: 'Chess club',
 };
 
 const GOALS: Record<string, string> = {
@@ -61,6 +70,10 @@ function label(labels: Record<string, string>, value: string): string {
 
 export function subjectLabel(value: string): string {
   return label(SUBJECTS, value);
+}
+
+export function clubLabel(value: string): string {
+  return label(CLUBS, value);
 }
 
 export function goalLabel(value: string): string {
@@ -104,8 +117,10 @@ export function leadMessage(
 
   const headline = [
     lead.subjects.map(subjectLabel).join(', '),
-    numericGrade ? `${lead.grade} класс` : lead.grade,
-  ].join(' · ');
+    lead.age ? `${lead.age} лет` : numericGrade ? `${lead.grade} класс` : lead.grade,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   const tags = [
     ...lead.subjects
@@ -121,9 +136,11 @@ export function leadMessage(
     `${method.icon} ${escapeHtml(dialable ? formatPhone(digits) : lead.contact)} · <i>${method.ask}</i>`,
     '',
     `${LTR}🧒 ${escapeHtml(lead.childName)}`,
-    `🎯 ${escapeHtml(lead.goals.map(goalLabel).join(', '))}`,
-    `🗣 Язык занятий: ${escapeHtml(languageLabel(lead.teachingLanguage))}`,
   ];
+  if (lead.goals.length > 0) lines.push(`🎯 ${escapeHtml(lead.goals.map(goalLabel).join(', '))}`);
+  if (lead.teachingLanguage) {
+    lines.push(`🗣 Язык занятий: ${escapeHtml(languageLabel(lead.teachingLanguage))}`);
+  }
 
   if (lead.coupon) lines.push(`🎟 Купон: <code>${escapeHtml(lead.coupon)}</code>`);
 

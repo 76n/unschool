@@ -32,7 +32,12 @@ export const api = onRequest({ secrets: [telegramBotToken, telegramChatId, crmIn
 const SUPPORTED = ['he', 'ru', 'en'] as const;
 const DEFAULT_LANG = 'ru';
 
-/** Sends "/" to the visitor's language, falling back to Russian. */
+/** Short links shared in chats: unschool.cool/{key} opens the page in the visitor's language. */
+const SHORT_LINKS: Record<string, string> = {
+  chess: 'chess/',
+};
+
+/** Sends "/" and the short links to the visitor's language, falling back to Russian. */
 export const rootRedirect = onRequest((req, res) => {
   const header = req.get('accept-language') ?? '';
 
@@ -47,8 +52,10 @@ export const rootRedirect = onRequest((req, res) => {
     .find((entry) => (SUPPORTED as readonly string[]).includes(entry.tag));
 
   const lang = preferred?.tag ?? DEFAULT_LANG;
+  const short = req.path.replace(/^\/+|\/+$/g, '');
+  const page = Object.hasOwn(SHORT_LINKS, short) ? SHORT_LINKS[short] : '';
 
   res.setHeader('Cache-Control', 'private, max-age=0, must-revalidate');
   res.setHeader('Vary', 'Accept-Language');
-  res.redirect(302, `/${lang}/`);
+  res.redirect(302, `/${lang}/${page}`);
 });

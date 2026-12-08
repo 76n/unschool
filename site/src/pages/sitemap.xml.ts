@@ -17,6 +17,7 @@ async function collectEntries(): Promise<Entry[]> {
     '',
     'teachers',
     'diagnostic',
+    'chess',
     'shop',
     'focus',
     ...FOCUS_GAMES.map((game) => `focus/${game}`),
