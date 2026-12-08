@@ -1,0 +1,404 @@
+---
+import { langParams, type Lang } from '~/i18n/config';
+import { localePath } from '~/i18n/routes';
+import { useTranslations } from '~/i18n/ui';
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import PageHeader from '~/components/PageHeader.astro';
+import Icon from '~/components/Icon.astro';
+import Doodle from '~/components/Doodle.astro';
+
+export function getStaticPaths() {
+  return langParams();
+}
+
+const lang = Astro.params.lang as Lang;
+const t = useTranslations(lang);
+
+const contactMethods = [
+  { value: 'whatsapp', label: t('diagnostic.contactMethod.whatsapp') },
+  { value: 'telegram', label: t('diagnostic.contactMethod.telegram') },
+  { value: 'phone', label: t('diagnostic.contactMethod.phone') },
+  { value: 'email', label: t('diagnostic.contactMethod.email') },
+];
+
+const points = [t('chess.point.1'), t('chess.point.2'), t('chess.point.3')];
+---
+
+<BaseLayout
+  lang={lang}
+  title={t('chess.seoTitle')}
+  description={t('chess.seoDescription')}
+  stickyCta={false}
+  footerCta={false}
+  bleed
+>
+  <PageHeader
+    lang={lang}
+    title={t('chess.title')}
+    subtitle={t('chess.intro')}
+    eyebrow={t('chess.eyebrow')}
+    crumbs={[{ href: localePath(lang), label: t('nav.home') }, { label: t('chess.title') }]}
+    soft="var(--paper-2)"
+  />
+
+  <div class="wrap page lead-layout">
+    <div class="lead-main">
+      <h2 class="form-title">{t('chess.form.title')}</h2>
+      <form class="lead-form" id="chess-form" novalidate data-lang={lang}>
+        <p class="form-status form-status--error" id="form-error" hidden role="alert"></p>
+
+        <label class="field" data-field="childName">
+          <span class="field-label">{t('diagnostic.field.childName')}</span>
+          <input type="text" name="childName" autocomplete="off" />
+          <span class="field-error" data-error="childName" hidden></span>
+        </label>
+
+        <label class="field" data-field="age">
+          <span class="field-label">{t('chess.field.age')}</span>
+          <input type="number" name="age" inputmode="numeric" min="3" max="99" class="age-input" />
+          <span class="field-error" data-error="age" hidden></span>
+        </label>
+
+        <label class="field" data-field="parentName">
+          <span class="field-label">{t('diagnostic.field.parentName')}</span>
+          <input type="text" name="parentName" autocomplete="name" />
+          <span class="field-error" data-error="parentName" hidden></span>
+        </label>
+
+        <fieldset class="field">
+          <legend class="field-label">{t('diagnostic.field.contactMethod')}</legend>
+          <div class="choice-grid">
+            {
+              contactMethods.map((method, index) => (
+                <label class="choice">
+                  <input
+                    type="radio"
+                    name="contactMethod"
+                    value={method.value}
+                    checked={index === 0}
+                  />
+                  <span>{method.label}</span>
+                </label>
+              ))
+            }
+          </div>
+        </fieldset>
+
+        <label class="field" data-field="contact">
+          <span class="field-label">{t('diagnostic.field.contact')}</span>
+          <input type="tel" name="contact" inputmode="tel" autocomplete="tel" data-contact-input />
+          <span class="field-error" data-error="contact" hidden></span>
+        </label>
+
+        <label class="field">
+          <span class="field-label">
+            {t('diagnostic.field.notes')}
+            <span class="field-hint">{t('diagnostic.field.notes.hint')}</span>
+          </span>
+          <textarea name="notes" rows="3"></textarea>
+        </label>
+
+        <div class="consents">
+          <div data-field="consentTerms">
+            <label class="check">
+              <input type="checkbox" name="consentTerms" />
+              <span>
+                {t('diagnostic.consent.terms')}{' '}
+                <a href={localePath(lang, 'privacy')}>{t('footer.privacy')}</a>
+                {' · '}
+                <a href={localePath(lang, 'terms')}>{t('footer.terms')}</a>
+              </span>
+            </label>
+            <span class="field-error" data-error="consentTerms" hidden></span>
+          </div>
+          <label class="check">
+            <input type="checkbox" name="consentMarketing" />
+            <span>{t('diagnostic.consent.marketing')}</span>
+          </label>
+        </div>
+
+        <div class="honeypot" aria-hidden="true">
+          <label>
+            Company
+            <input type="text" name="company" tabindex="-1" autocomplete="off" />
+          </label>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn--primary btn--block" type="submit" data-submit>
+            {t('chess.submit')}
+            <Icon name="arrow" size={18} class="flip-rtl" />
+          </button>
+        </div>
+      </form>
+
+      <div class="chess-done" id="chess-done" hidden role="status" tabindex="-1">
+        <h2>{t('chess.success.title')}</h2>
+        <p>{t('chess.success.text')}</p>
+      </div>
+    </div>
+
+    <aside class="lead-aside">
+      <div class="reassure on-dark">
+        <Doodle variant="sparkle" color="var(--accent)" />
+        <h2>{t('chess.title')}</h2>
+        <ul class="reassure-steps">
+          {points.map((point) => <li>{point}</li>)}
+        </ul>
+      </div>
+    </aside>
+  </div>
+</BaseLayout>
+
+<script
+  define:vars={{
+    messages: {
+      childName: t('diagnostic.error.childName'),
+      age: t('chess.error.age'),
+      parentName: t('diagnostic.error.name'),
+      contactRequired: t('diagnostic.error.contact'),
+      contactInvalid: t('diagnostic.error.contactInvalid'),
+      consentTerms: t('diagnostic.error.consentTerms'),
+      server: t('diagnostic.error.server'),
+      sending: t('common.sending'),
+    },
+  }}
+>
+  const form = document.getElementById('chess-form');
+  const done = document.getElementById('chess-done');
+  if (form instanceof HTMLFormElement) {
+    const submit = form.querySelector('[data-submit]');
+    const submitLabel = submit?.innerHTML ?? '';
+    const errorBox = document.getElementById('form-error');
+    const contactInput = form.querySelector('[data-contact-input]');
+
+    let started = false;
+    form.addEventListener('input', () => {
+      if (started) return;
+      started = true;
+      window.track?.('lead_start');
+    });
+
+    form.addEventListener('change', (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLInputElement) || target.name !== 'contactMethod') return;
+      if (!(contactInput instanceof HTMLInputElement)) return;
+      const wantsEmail = target.value === 'email';
+      contactInput.type = wantsEmail ? 'email' : 'tel';
+      contactInput.inputMode = wantsEmail ? 'email' : 'tel';
+      contactInput.autocomplete = wantsEmail ? 'email' : 'tel';
+    });
+
+    const showError = (name, message) => {
+      const holder = form.querySelector(`[data-field="${name}"]`);
+      const output = form.querySelector(`[data-error="${name}"]`);
+      if (holder) holder.setAttribute('data-invalid', 'true');
+      if (output) {
+        output.textContent = message;
+        output.hidden = false;
+      }
+    };
+
+    const clearErrors = () => {
+      form.querySelectorAll('[data-invalid]').forEach((el) => el.removeAttribute('data-invalid'));
+      form.querySelectorAll('[data-error]').forEach((el) => {
+        el.textContent = '';
+        el.hidden = true;
+      });
+      if (errorBox) errorBox.hidden = true;
+    };
+
+    const isEmail = (value) => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(value);
+    const isPhone = (value) => /^[+]?[\d\s()-]{7,20}$/.test(value);
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      clearErrors();
+
+      const data = new FormData(form);
+      const { consentTerms, consentMarketing, ...fields } = Object.fromEntries(data.entries());
+      let utm = {};
+      try {
+        utm = JSON.parse(sessionStorage.getItem('unschool:utm') || '{}');
+      } catch {
+        // Without storage the lead simply arrives without UTM tags.
+      }
+      const payload = {
+        ...fields,
+        club: 'chess',
+        lang: form.dataset.lang,
+        utm,
+        consents: { terms: consentTerms === 'on', marketing: consentMarketing === 'on' },
+      };
+      const problems = [];
+      const age = Number(payload.age);
+      if (!String(payload.childName || '').trim()) problems.push(['childName', messages.childName]);
+      if (!Number.isInteger(age) || age < 3 || age > 99) problems.push(['age', messages.age]);
+      if (!String(payload.parentName || '').trim())
+        problems.push(['parentName', messages.parentName]);
+      const contact = String(payload.contact || '').trim();
+      if (!contact) problems.push(['contact', messages.contactRequired]);
+      else if (!isEmail(contact) && !isPhone(contact))
+        problems.push(['contact', messages.contactInvalid]);
+      if (!payload.consents.terms) problems.push(['consentTerms', messages.consentTerms]);
+
+      if (problems.length > 0) {
+        problems.forEach(([name, message]) => showError(name, message));
+        const first = form.querySelector('[data-invalid]');
+        if (first instanceof HTMLElement) {
+          first.scrollIntoView({ block: 'center', behavior: 'smooth' });
+          const focusable = first.querySelector('input, select, textarea');
+          if (focusable instanceof HTMLElement) focusable.focus({ preventScroll: true });
+        }
+        return;
+      }
+
+      if (submit instanceof HTMLButtonElement) {
+        submit.disabled = true;
+        submit.textContent = messages.sending;
+      }
+
+      try {
+        const response = await fetch('/api/leads', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const result = await response.json();
+        if (!response.ok || !result.ok) {
+          if (result.errors) {
+            Object.entries(result.errors).forEach(([name, code]) => {
+              const message =
+                name === 'contact' && code === 'invalid'
+                  ? messages.contactInvalid
+                  : messages[name] || messages.server;
+              showError(name, message);
+            });
+          } else if (errorBox) {
+            errorBox.textContent = messages.server;
+            errorBox.hidden = false;
+          }
+          return;
+        }
+        window.track?.('lead_submitted');
+        form.hidden = true;
+        form.previousElementSibling?.setAttribute('hidden', '');
+        if (done instanceof HTMLElement) {
+          done.hidden = false;
+          done.focus();
+          done.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        }
+      } catch {
+        if (errorBox) {
+          errorBox.textContent = messages.server;
+          errorBox.hidden = false;
+        }
+      } finally {
+        if (submit instanceof HTMLButtonElement) {
+          submit.disabled = false;
+          submit.innerHTML = submitLabel;
+        }
+      }
+    });
+  }
+</script>
+
+<style>
+  .lead-layout {
+    display: grid;
+    gap: var(--s7);
+  }
+
+  .form-title {
+    margin-bottom: var(--s5);
+    font-size: 1.5rem;
+  }
+
+  fieldset.field {
+    border: 0;
+    padding: 0;
+    margin-inline: 0;
+  }
+
+  legend.field-label {
+    padding: 0;
+  }
+
+  .choice span {
+    white-space: nowrap;
+  }
+
+  .age-input {
+    max-width: 8rem;
+  }
+
+  .chess-done {
+    padding: var(--s6) var(--s5);
+    background: var(--paper-2);
+    border-radius: var(--r-md);
+  }
+
+  .chess-done h2 {
+    margin-bottom: var(--s3);
+    font-size: 1.5rem;
+  }
+
+  .chess-done p {
+    margin: 0;
+  }
+
+  .reassure {
+    position: relative;
+    padding: var(--s5);
+    background: var(--grape);
+    color: var(--paper);
+    border-radius: var(--r-md);
+  }
+
+  .reassure h2 {
+    margin-bottom: var(--s4);
+    color: var(--paper);
+    font-size: 1.35rem;
+  }
+
+  .reassure :global(.doodle) {
+    margin-bottom: var(--s3);
+  }
+
+  .reassure-steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: var(--s3);
+  }
+
+  .reassure-steps li {
+    position: relative;
+    margin: 0;
+    padding-inline-start: 1.5rem;
+    font-size: 0.9375rem;
+    color: #d6d0ec;
+  }
+
+  .reassure-steps li::before {
+    content: '♞';
+    position: absolute;
+    inset-inline-start: 0;
+    top: 0;
+    color: var(--accent);
+  }
+
+  @media (min-width: 64rem) {
+    .lead-layout {
+      grid-template-columns: minmax(0, 1fr) 21rem;
+      gap: var(--s8);
+      align-items: start;
+    }
+
+    .lead-aside {
+      position: sticky;
+      top: calc(var(--header-h) + 1.5rem);
+    }
+  }
+</style>

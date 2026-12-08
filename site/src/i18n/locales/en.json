@@ -340,5 +340,19 @@
   "focus.claw.name": "Focus Claw",
   "focus.claw.summary": "Every 25 minutes of focus earns a token for the capsule machine. Catch toys and collect all 20.",
   "focus.claw.seoTitle": "Focus Claw: a study timer with toys to collect",
-  "focus.claw.seoDescription": "A free study timer: every 25 minutes of focus earns a token for the claw machine. Collect all 20 toys. Works in the browser, nothing to install."
+  "focus.claw.seoDescription": "A free study timer: every 25 minutes of focus earns a token for the claw machine. Collect all 20 toys. Works in the browser, nothing to install.",
+  "chess.seoTitle": "Chess club for kids online | Unschool",
+  "chess.seoDescription": "An online chess club for children with a teacher. Sign up and we will send you the schedule and the price.",
+  "chess.eyebrow": "New club",
+  "chess.title": "Chess club",
+  "chess.intro": "Online chess for children with a teacher, from the first moves to confident play.",
+  "chess.point.1": "Online, from home",
+  "chess.point.2": "For beginners and for those who already play",
+  "chess.point.3": "We send the schedule and the price after you sign up",
+  "chess.form.title": "Sign up",
+  "chess.field.age": "Child's age",
+  "chess.error.age": "Tell us the child's age",
+  "chess.submit": "Sign up for chess",
+  "chess.success.title": "Thank you! We got your sign up",
+  "chess.success.text": "We will contact you soon with the schedule and the price."
 }

@@ -27,6 +27,11 @@
         "source": "/",
         "function": "rootRedirect",
         "region": "europe-west3"
+      },
+      {
+        "source": "/chess{,/}",
+        "function": "rootRedirect",
+        "region": "europe-west3"
       }
     ],
     "redirects": [

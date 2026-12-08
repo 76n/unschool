@@ -3,7 +3,7 @@ import { logger } from 'firebase-functions/v2';
 import { forwardToCrm } from './crm';
 import { FieldValue, collections } from './firebase';
 import { LEAD_CONFIRMATION } from './emails';
-import { goalLabel, languageLabel, leadMessage } from './leadMessage';
+import { clubLabel, goalLabel, languageLabel, leadMessage } from './leadMessage';
 import { queueMail } from './mail';
 import { asCoupon } from './shop';
 import { clientIp, withinRateLimit } from './rateLimit';
@@ -11,6 +11,8 @@ import { sendTelegram } from './telegram';
 import { asString, asStringList, isEmail, isLang, isPhone } from './validation';
 
 const CONTACT_METHODS = ['phone', 'whatsapp', 'telegram', 'email'];
+/** Clubs sign up with a short form: the child's name and age instead of the diagnostic questions. */
+const CLUBS = ['chess'];
 const UTM_KEYS = ['source', 'medium', 'campaign', 'term', 'content'] as const;
 
 export const leadsRouter: Router = Router();
@@ -31,7 +33,9 @@ leadsRouter.post('/', async (req, res) => {
   }
 
   const lang = isLang(body.lang) ? body.lang : 'ru';
-  const subjects = asStringList(body.subjects, 6, 60);
+  const club = CLUBS.includes(asString(body.club, 20)) ? asString(body.club, 20) : null;
+  const age = Number(asString(body.age, 3));
+  const subjects = club ? [club] : asStringList(body.subjects, 6, 60);
   const childName = asString(body.childName, 120);
   const grade = asString(body.grade, 80);
   const goals = asStringList(body.goals, 8, 120);
@@ -49,11 +53,15 @@ leadsRouter.post('/', async (req, res) => {
   const consents = { terms: rawConsents.terms === true, marketing: rawConsents.marketing === true };
 
   const errors: Record<string, string> = {};
-  if (subjects.length === 0) errors.subjects = 'required';
   if (!childName) errors.childName = 'required';
-  if (!grade) errors.grade = 'required';
-  if (goals.length === 0) errors.goals = 'required';
-  if (!teachingLanguage) errors.teachingLanguage = 'required';
+  if (club) {
+    if (!Number.isInteger(age) || age < 3 || age > 99) errors.age = 'required';
+  } else {
+    if (subjects.length === 0) errors.subjects = 'required';
+    if (!grade) errors.grade = 'required';
+    if (goals.length === 0) errors.goals = 'required';
+    if (!teachingLanguage) errors.teachingLanguage = 'required';
+  }
   if (!parentName) errors.parentName = 'required';
   if (!contact) errors.contact = 'required';
   else if (!isEmail(contact) && !isPhone(contact)) errors.contact = 'invalid';
@@ -66,6 +74,8 @@ leadsRouter.post('/', async (req, res) => {
 
   const lead = {
     lang,
+    club,
+    age: club ? age : null,
     subjects,
     childName,
     grade,
@@ -107,10 +117,14 @@ leadsRouter.post('/', async (req, res) => {
       contactMethod: lead.contactMethod,
       lang,
       childName,
-      grade,
-      subjects: subjects.filter((subject) => subject !== 'undecided'),
-      goals: goals.map(goalLabel),
-      teachingLanguage: languageLabel(teachingLanguage),
+      ...(club
+        ? { age, subjects: [clubLabel(club)], goals: [clubLabel(club)] }
+        : {
+            grade,
+            subjects: subjects.filter((subject) => subject !== 'undecided'),
+            goals: goals.map(goalLabel),
+            teachingLanguage: languageLabel(teachingLanguage),
+          }),
       ...(notes && { notes }),
       ...(coupon && { coupon }),
       source: 'site',
