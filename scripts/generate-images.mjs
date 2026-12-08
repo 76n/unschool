@@ -39,6 +39,22 @@ const CARDS = {
   },
 };
 
+const CHESS_CARDS = {
+  ru: {
+    tagline: 'Кружок шахмат',
+    sub: 'Для детей, от первых ходов',
+    note: 'Открыта запись',
+    rtl: false,
+  },
+  he: { tagline: 'חוג שחמט', sub: 'לילדים, מהמהלכים הראשונים', note: 'ההרשמה פתוחה', rtl: true },
+  en: {
+    tagline: 'Chess club',
+    sub: 'For kids, from the first moves',
+    note: 'Sign up now',
+    rtl: false,
+  },
+};
+
 const escape = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /** SVG rendering offers no text metrics, so advance width is approximated per weight. */
@@ -52,14 +68,37 @@ const fitSize = (text, maxWidth, maxSize, weight) => {
 
 const MARGIN = 80;
 const CONTENT = 1200 - MARGIN * 2;
+const BOARD = 300;
 
-function card({ tagline, sub, note, rtl }) {
+/** A tilted 4 by 4 board with a knight, on the side opposite the text. */
+function board(rtl) {
+  const cell = BOARD / 4;
+  const squares = [];
+  for (let row = 0; row < 4; row += 1) {
+    for (let col = 0; col < 4; col += 1) {
+      const dark = (row + col) % 2 === 1;
+      squares.push(
+        `<rect x="${col * cell}" y="${row * cell}" width="${cell}" height="${cell}" fill="${dark ? PURPLE : CREAM}"/>`
+      );
+    }
+  }
+  const left = rtl ? MARGIN + 20 : 1200 - MARGIN - BOARD - 20;
+  return `<g transform="translate(${left} 190) rotate(${rtl ? 6 : -6} ${BOARD / 2} ${BOARD / 2})">
+    <rect x="-10" y="-10" width="${BOARD + 20}" height="${BOARD + 20}" rx="22" fill="${INK}"/>
+    ${squares.join('')}
+    <circle cx="${cell * 2.5}" cy="${cell * 1.5}" r="${cell * 0.42}" fill="${YELLOW}"/>
+    <text x="${cell * 2.5}" y="${cell * 1.5 + cell * 0.24}" text-anchor="middle" font-family="'Apple Symbols', 'DejaVu Sans', serif" font-size="${cell * 0.74}" fill="${INK}">&#9822;</text>
+  </g>`;
+}
+
+function card({ tagline, sub, note, rtl }, chess = false) {
   const x = rtl ? 1200 - MARGIN : MARGIN;
   const anchor = rtl ? 'end' : 'start';
+  const CONTENT_WIDTH = chess ? CONTENT - BOARD - 80 : CONTENT;
 
-  const taglineSize = fitSize(tagline, CONTENT, 70, 700);
-  const subSize = fitSize(sub, CONTENT, 38, 400);
-  const noteSize = fitSize(note, CONTENT - 80, 27, 500);
+  const taglineSize = fitSize(tagline, CONTENT_WIDTH, 70, 700);
+  const subSize = fitSize(sub, CONTENT_WIDTH, 38, 400);
+  const noteSize = fitSize(note, CONTENT_WIDTH - 80, 27, 500);
   const pillWidth = Math.round(textWidth(note, noteSize, 500) + 72);
   const pillX = rtl ? x - pillWidth : x;
   const ruleWidth = Math.min(380, Math.round(textWidth(tagline, taglineSize, 700)));
@@ -79,6 +118,8 @@ function card({ tagline, sub, note, rtl }) {
   <rect x="${rtl ? x - ruleWidth : x}" y="322" width="${ruleWidth}" height="14" rx="7" fill="${YELLOW}"/>
   <text x="${x}" y="405" text-anchor="${anchor}" font-family="${SANS}" font-size="${subSize}" font-weight="400" fill="#5b586e">${escape(sub)}</text>
 
+  ${chess ? board(rtl) : ''}
+
   <g transform="translate(${pillX} 480)">
     <rect width="${pillWidth}" height="72" rx="36" fill="${PURPLE}"/>
     <text x="${pillWidth / 2}" y="47" text-anchor="middle" font-family="${SANS}" font-size="${noteSize}" font-weight="500" fill="${CREAM}">${escape(note)}</text>
@@ -97,6 +138,10 @@ const render = (svg, file) => sharp(Buffer.from(svg)).png({ compressionLevel: 9 
 
 for (const [lang, spec] of Object.entries(CARDS)) {
   await render(card(spec), join(IMAGES, `og-${lang}.png`));
+}
+
+for (const [lang, spec] of Object.entries(CHESS_CARDS)) {
+  await render(card(spec, true), join(IMAGES, `og-chess-${lang}.png`));
 }
 
 for (const size of [180, 192, 512]) {
